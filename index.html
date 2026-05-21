@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lomba Panjat Pinang - ISTILAH HAJI</title>
+    <style>
+        /* --- CSS STYLE --- */
+        body { 
+            margin: 0; 
+            font-family: 'Segoe UI', Tahoma, sans-serif; 
+            /* Latar belakang gelap untuk efek letterbox di luar rasio 16:9 */
+            background: #111; 
+            overflow: hidden; 
+            user-select: none; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        .main-wrapper {
+            display: flex;
+            /* --- TRIK RASIO 16:9 --- */
+            width: 100vw;
+            height: 56.25vw;      /* 9 dibagi 16 * 100 */
+            max-height: 100vh;
+            max-width: 177.78vh;  /* 16 dibagi 9 * 100 */
+            background: linear-gradient(to bottom, #dbe6f6 0%, #dbe6f6 70%, #dcedc8 70%, #dcedc8 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .side-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 30px;
+            z-index: 10;
+        }
+
+        .p1-ui { background: rgba(255, 255, 255, 0.4); border-right: 3px dashed rgba(0,0,0,0.1); }
+        .p2-ui { background: rgba(255, 255, 255, 0.4); border-left: 3px dashed rgba(0,0,0,0.1); }
+
+        .player-label { 
+            font-size: 32px; 
+            font-weight: 900; 
+            text-align: center; 
+            margin-bottom: 15px; 
+            text-shadow: 2px 2px 0px rgba(0,0,0,0.1);
+            letter-spacing: 2px;
+        }
+        
+        .p1-ui .player-label { color: #ff6b6b; } 
+        .p2-ui .player-label { color: #48dbfb; } 
+
+        .quiz-container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            border: 4px solid #fff;
+        }
+
+        .q-text { 
+            font-size: 1.5rem; 
+            font-weight: bold; 
+            color: #2d3436; 
+            min-height: 80px; 
+            text-align: center; 
+            margin-bottom: 20px; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            text-transform: uppercase;
+        }
+
+        .opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+
+        .btn-opt { 
+            padding: 15px; 
+            font-size: 1.1rem; 
+            font-weight: 800; 
+            border-radius: 25px;
+            border: none;
+            cursor: pointer; 
+            color: #000000; 
+            transition: all 0.1s ease;
+            position: relative;
+            top: 0;
+            text-transform: capitalize;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-opt:nth-child(1) { background-color: #ff9f9f; box-shadow: 0 6px 0 #ff6b6b; }
+        .btn-opt:nth-child(2) { background-color: #7ed6df; box-shadow: 0 6px 0 #22a6b3; }
+        .btn-opt:nth-child(3) { background-color: #ffeaa7; box-shadow: 0 6px 0 #fdcb6e; }
+        .btn-opt:nth-child(4) { background-color: #55efc4; box-shadow: 0 6px 0 #00b894; }
+
+        .btn-opt:hover { filter: brightness(1.05); top: 2px; box-shadow: 0 4px 0 rgba(0,0,0,0.2); }
+        .btn-opt:active { top: 6px; box-shadow: none !important; }
+
+        .btn-opt img {
+            width: 50px;
+            height: 50px;
+            object-fit: contain;
+            pointer-events: none;
+        }
+
+        .center-arena {
+            flex: 0.8;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            gap: 140px;
+            position: relative;
+            /* Mengubah 5vh menjadi 5% agar relatif terhadap container 16:9, bukan layar total */
+            padding-bottom: 5%;
+        }
+
+        .climb-track { height: 85%; width: 40px; position: relative; }
+
+        .pole {
+            width: 25px;
+            height: 100%;
+            background: linear-gradient(90deg, #8d6e63, #a1887f, #8d6e63);
+            margin: 0 auto;
+            border-radius: 15px 15px 0 0;
+            box-shadow: 5px 0 10px rgba(0,0,0,0.2);
+            border: 2px solid #5d4037;
+        }
+
+        .char {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-60%) rotate(-10deg);
+            font-size: 65px;
+            transition: bottom 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 5;
+        }
+
+        .prize { position: absolute; top: -60px; left: 50%; transform: translateX(-50%); font-size: 60px; z-index: 6; }
+
+        .score-display { text-align: center; color: #576574; font-weight: bold; margin-top: 20px; font-size: 24px; }
+
+        .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: flex; align-items: center; justify-content: center; z-index: 100; color: white; text-align: center; }
+        .hidden { display: none !important; }
+        .btn-big { padding: 25px 60px; font-size: 28px; background: #1dd1a1; color: white; border: none; border-radius: 15px; cursor: pointer; font-weight: bold; margin-top: 20px; box-shadow: 0 6px 0 #10ac84; transition: all 0.1s; position: relative; top: 0;}
+    </style>
+</head>
+<body>
+    <div class="main-wrapper">
+        <div class="side-panel p1-ui">
+            <div class="player-label">SISWA 1</div>
+            <div class="quiz-container">
+                <div class="q-text" id="p1-q">Memuat soal...</div>
+                <div id="p1-opts" class="opt-grid"></div>
+            </div>
+            <div class="score-display">Progres: <span id="p1-score">0</span>%</div>
+        </div>
+
+        <div class="center-arena">
+            <div class="climb-track">
+                <div class="pole"><div id="p1-char" class="char">🤖</div></div>
+                <div class="prize">🎁</div>
+            </div>
+            <div class="climb-track">
+                <div class="pole"><div id="p2-char" class="char">👽</div></div>
+                <div class="prize">🎁</div>
+            </div>
+        </div>
+
+        <div class="side-panel p2-ui">
+            <div class="player-label">SISWA 2</div>
+            <div class="quiz-container">
+                <div class="q-text" id="p2-q">Memuat soal...</div>
+                <div id="p2-opts" class="opt-grid"></div>
+            </div>
+            <div class="score-display">Progres: <span id="p2-score">0</span>%</div>
+        </div>
+    </div>
+
+    <audio id="snd-correct" src="https://assets.mixkit.co/active_storage/sfx/1490/1490-preview.mp3"></audio>
+    <audio id="snd-wrong" src="https://assets.mixkit.co/active_storage/sfx/616/616-preview.mp3"></audio>
+    <audio id="snd-win" src="https://assets.mixkit.co/active_storage/sfx/485/485-preview.mp3"></audio>
+    
+    <audio id="snd-bgm" src="https://www.dropbox.com/scl/fi/qjtvyktqstik8osat6fyw/labbaik.mp3?rlkey=538nnwb6t0x9ws8nefzfdjarn&st=s616ocy8&dl=1" loop></audio>
+    
+    <div id="finish-screen" class="overlay hidden">
+        <div class="celebration">
+            <h1 id="winner-msg" style="font-size: 4rem; text-shadow: 3px 3px 0 #000; color: #feca57;">JUARA!</h1>
+            <button onclick="location.reload()" class="btn-big">MAIN LAGI</button>
+        </div>
+    </div>
+
+    <script>
+        const masterData = [
+            { q: "PAKAIAN KHUSUS HAJI", a: "IHRAM", img: "https://img.icons8.com/external-smashingstocks-circular-smashing-stocks/65/external-Hajj-ramadan-smashingstocks-circular-smashing-stocks.png" },
+            { q: "MELEMPAR KERIKIL DI 3 TEMPAT MASING-MASING 7 KERIKIL", a: "JUMRAH", img: "https://img.icons8.com/external-flat-andi-nur-abdillah/64/external-Jamarat-hajj-(flat)-flat-andi-nur-abdillah.png" },
+            { q: "BERDIAM DIRI DI PADANG ARAFAH", a: "WUKUF", img: "https://img.icons8.com/external-others-pike-picture/50/external-building-hajj-islamic-religion-others-pike-picture-9.png" },
+            { q: "MENGELILINGI KAKBAH 7 KALI", a: "THAWAF", img: "https://img.icons8.com/color/96/kaaba.png" },
+            { q: "MENGINAP DI MINA DAN MUZDALIFAH", a: "MABIT", img: "https://img.icons8.com/color/96/tent.png" },
+            { q: "BERLARI KECIL DARI BUKIT SHAFA KE MARWA 7 KALI", a: "SA'I", img: "https://img.icons8.com/external-flat-andi-nur-abdillah/64/external-Sai-hajj-(flat)-flat-andi-nur-abdillah.png" },
+            { q: "MEMOTONG RAMBUT 3 HELAI", a: "TAHALLUL", img: "https://img.icons8.com/color/96/scissors.png" },
+            { q: "DENDA MENYEMBELIH SEEKOR KAMBING", a: "DAM", img: "https://img.icons8.com/color/96/sheep.png" },
+            { q: "JENIS HAJI, UMROH DULU KEMUDIAN HAJI", a: "TAMATTU'", img: "https://img.icons8.com/external-color-outline-adri-ansyah/64/external-islam-islam-and-ramadhan-color-outline-adri-ansyah-8.png" },
+            { q: "JENIS HAJI, HAJI DULU BARU UMROH", a: "IFRAD", img: "https://img.icons8.com/external-color-outline-adri-ansyah/64/external-islam-islam-and-ramadhan-color-outline-adri-ansyah-8.png" },
+            { q: "JENIS HAJI, MENGGABUNGKAN HAJI DAN UMROH", a: "QIRAN", img: "https://img.icons8.com/external-color-outline-adri-ansyah/64/external-islam-islam-and-ramadhan-color-outline-adri-ansyah-8.png" },
+            { q: "TEMPAT AWAL MEMULAI NIAT HAJI", a: "MIQAT", img: "https://img.icons8.com/color/96/marker.png" },
+            { q: "THAWAF PERPISAHAN", a: "WADA'", img: "https://img.icons8.com/external-others-pike-picture/50/external-building-hajj-islamic-religion-others-pike-picture-7.png" }
+        ];
+
+        let p1 = { score: 0, qIdx: 0, questions: [] };
+        let p2 = { score: 0, qIdx: 0, questions: [] };
+        
+        // Variabel penanda apakah musik sudah menyala
+        let isMusicPlaying = false;
+
+        function shuffle(array) {
+            let arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function getWrongOptions(correctAnswer) {
+            let others = masterData
+                .filter(item => item.a !== correctAnswer)
+                .map(item => item.a);
+            return shuffle(others).slice(0, 3);
+        }
+
+        function init() {
+            p1.questions = shuffle(masterData);
+            p2.questions = shuffle(masterData);
+            load(1); load(2);
+        }
+
+        function load(pNum) {
+            const p = pNum === 1 ? p1 : p2;
+            if (p.qIdx >= p.questions.length) {
+                p.questions = shuffle(masterData);
+                p.qIdx = 0;
+            }
+            
+            const data = p.questions[p.qIdx];
+            const correctOpt = data.a;
+            const wrongOpts = getWrongOptions(correctOpt);
+            const allOpts = shuffle([correctOpt, ...wrongOpts]);
+            
+            const qArea = document.getElementById(`p${pNum}-q`);
+            qArea.innerHTML = data.q;
+
+            const grid = document.getElementById(`p${pNum}-opts`);
+            grid.innerHTML = "";
+            allOpts.forEach((opt) => {
+                const optData = masterData.find(item => item.a === opt);
+                const btn = document.createElement("button");
+                btn.className = "btn-opt";
+                
+                btn.innerHTML = `
+                    <span>${opt}</span>
+                    <img src="${optData.img}" alt="ikon ${opt}" onerror="this.style.display='none'">
+                `;
+                
+                btn.onclick = () => answer(pNum, opt === correctOpt);
+                grid.appendChild(btn);
+            });
+        }
+
+        function answer(pNum, correct) {
+            // Memicu musik latar menyala saat klik pertama
+            if (!isMusicPlaying) {
+                const bgm = document.getElementById("snd-bgm");
+                bgm.volume = 0.09; // Volume BGM agar tidak menutupi suara benar/salah
+                bgm.play().catch(e => console.log("Menunggu interaksi pengguna"));
+                isMusicPlaying = true;
+            }
+
+            const p = pNum === 1 ? p1 : p2;
+            const step = 100 / masterData.length; 
+            
+            const sndCorrect = document.getElementById("snd-correct");
+            const sndWrong = document.getElementById("snd-wrong");
+            const sndWin = document.getElementById("snd-win");
+
+            if (correct) {
+                p.score = Math.min(100, p.score + step);
+                p.qIdx++; 
+            } else {
+                p.score = Math.max(0, p.score - (step/2)); 
+            }
+
+            document.getElementById(`p${pNum}-char`).style.bottom = p.score + "%";
+            document.getElementById(`p${pNum}-score`).innerText = Math.floor(p.score);
+
+            if (p.score >= 99) { 
+                sndCorrect.pause();
+                sndWrong.pause();
+                
+                // Matikan musik latar karena game sudah selesai
+                document.getElementById("snd-bgm").pause();
+                
+                setTimeout(() => {
+                    sndWin.currentTime = 0;
+                    sndWin.play();
+                    
+                    document.getElementById("finish-screen").classList.remove("hidden");
+                    const winnerMsg = document.getElementById("winner-msg");
+                    winnerMsg.innerText = `SISWA ${pNum} JUARA! 🎁`;
+                    winnerMsg.style.color = pNum === 1 ? "#ff6b6b" : "#48dbfb";
+                }, 600); 
+                
+            } else {
+                if (correct) {
+                    sndCorrect.currentTime = 0;
+                    sndCorrect.play();
+                } else {
+                    sndWrong.currentTime = 0;
+                    sndWrong.play();
+                }
+                load(pNum);
+            }
+        }
+
+        init();
+    </script>
+</body>
+</html>
